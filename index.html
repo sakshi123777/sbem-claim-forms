@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SBEM Claim Forms</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+    header {
+      background: #004080;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .container {
+      text-align: center;
+      padding: 20px;
+    }
+    button {
+      margin: 10px;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      background: #0073e6;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005bb5;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 80%;
+      max-height: 90%;
+      overflow-y: auto;
+    }
+    .form-section {
+      margin: 15px 0;
+      text-align: left;
+    }
+    label {
+      display: block;
+      margin-top: 8px;
+      font-weight: bold;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .form-actions {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .thankyou {
+      display: none;
+      text-align: center;
+      padding: 50px;
+      font-size: 24px;
+      font-weight: bold;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  SBEM Pvt. Ltd., Pune - Claim Forms
+</header>
+
+<div class="container">
+  <button onclick="openForm('driverForm')">Driver Salary Reimbursement</button>
+  <button onclick="openForm('mobileForm')">Mobile/Data Card Expenses</button>
+  <button onclick="openForm('petrolForm')">Petrol Allowance</button>
+</div>
+
+<!-- Modal -->
+<div id="formModal" class="modal">
+  <div class="modal-content" id="modalContent">
+    <span style="float:right;cursor:pointer;color:red;" onclick="closeForm()">&#10005;</span>
+    <form id="activeForm" onsubmit="submitForm(event)">
+      <!-- Form content will be injected dynamically -->
+    </form>
+  </div>
+</div>
+
+<div class="thankyou" id="thankyouPage">
+  🎉 Thank You! Your form has been submitted successfully.
+</div>
+
+<script>
+  const forms = {
+    driverForm: `
+      <h2>Claim Form for Reimbursement of Driver Salary</h2>
+      <div class="form-section">
+        <label>Name of Employee</label><input type="text" required>
+        <label>Emp. Code</label><input type="text">
+        <label>Designation</label><input type="text">
+        <label>Grade</label><input type="text">
+        <label>Driver Name</label><input type="text">
+        <label>Month</label><input type="month">
+        <label>Date From</label><input type="date">
+        <label>Date To</label><input type="date">
+        <label>Amount (Rs.)</label><input type="number">
+        <label>Claimed Amount in Words</label><textarea></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit">Submit</button>
+        <button type="button" onclick="printForm()">Print</button>
+        <button type="button" onclick="savePDF()">Save as PDF</button>
+      </div>
+    `,
+    mobileForm: `
+      <h2>Claim Form for Mobile / Data Card Expenses</h2>
+      <div class="form-section">
+        <label>Name of Employee</label><input type="text" required>
+        <label>Emp. Code</label><input type="text">
+        <label>Designation</label><input type="text">
+        <label>Department</label><input type="text">
+        <label>Grade</label><input type="text">
+        <label>Telephone No.</label><input type="text">
+        <label>Period From</label><input type="date">
+        <label>Period To</label><input type="date">
+        <label>Amount of Bill (Rs.)</label><input type="number">
+        <label>Claimed Amount in Words</label><textarea></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit">Submit</button>
+        <button type="button" onclick="printForm()">Print</button>
+        <button type="button" onclick="savePDF()">Save as PDF</button>
+      </div>
+    `,
+    petrolForm: `
+      <h2>Claim Form for Reimbursement of Petrol Allowance</h2>
+      <div class="form-section">
+        <label>Name of Employee</label><input type="text" required>
+        <label>Emp. Code</label><input type="text">
+        <label>Designation</label><input type="text">
+        <label>Department</label><input type="text">
+        <label>Grade</label><input type="text">
+        <label>Period From</label><input type="date">
+        <label>Period To</label><input type="date">
+        <table border="1" width="100%" style="margin-top:10px;border-collapse:collapse;text-align:center;">
+          <tr><th>Sr. No.</th><th>Bill No.</th><th>Amount (Rs.)</th></tr>
+          ${Array.from({length:14}, (_,i)=>`<tr><td>${i+1}</td><td><input></td><td><input type='number'></td></tr>`).join('')}
+        </table>
+        <label>Total</label><input type="number">
+        <label>Claimed Amount in Words</label><textarea></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit">Submit</button>
+        <button type="button" onclick="printForm()">Print</button>
+        <button type="button" onclick="savePDF()">Save as PDF</button>
+      </div>
+    `
+  };
+
+  function openForm(formName) {
+    document.getElementById("formModal").style.display = "flex";
+    document.getElementById("activeForm").innerHTML = forms[formName];
+  }
+
+  function closeForm() {
+    document.getElementById("formModal").style.display = "none";
+  }
+
+  function submitForm(e) {
+    e.preventDefault();
+    document.getElementById("formModal").style.display = "none";
+    document.getElementById("thankyouPage").style.display = "block";
+    setTimeout(()=> {
+      document.getElementById("thankyouPage").style.display = "none";
+    }, 3000);
+  }
+
+  function printForm() {
+    window.print();
+  }
+
+  function savePDF() {
+    alert("To save as PDF, choose 'Save as PDF' in the print dialog.");
+    window.print();
+  }
+</script>
+
+</body>
+</html>
